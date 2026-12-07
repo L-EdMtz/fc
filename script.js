@@ -86,7 +86,7 @@ function bell(freq, start, duration = 1.8, volume = 0.18, bright = 0.25, attack 
    'brisa'   → como campanas de viento moviéndose con la brisa
    'cuna'    → melodía de cuna, lenta y tranquila
    ============================================================ */
-const CHIME_STYLE = 'hada';
+const CHIME_STYLE = 'cuna';
 const SOFT_STYLES = ['suave', 'brisa', 'cuna'];
 
 function playChimes() {
