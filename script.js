@@ -89,6 +89,25 @@ function bell(freq, start, duration = 1.8, volume = 0.18, bright = 0.25, attack 
 const CHIME_STYLE = 'cuna';
 const SOFT_STYLES = ['suave', 'brisa', 'cuna'];
 
+/* ============================================================
+   🔁 REPETIR LA MELODÍA TODO EL RATO
+   true  → la melodía se repite sin parar
+   false → suena solo una vez al abrir la sorpresa
+   LOOP_PAUSE = segundos de silencio entre cada repetición
+   ============================================================ */
+const LOOP_MELODY = true;
+const LOOP_PAUSE = 2;
+
+// Cuánto dura cada melodía (segundos) antes de poder repetirla
+const MELODY_LENGTH = { suave: 3.6, brisa: 4, cuna: 5.4, cajita: 3.6, hada: 2.2, clasica: 1.6 };
+
+function startMelody() {
+  if (!document.hidden) playChimes();
+  if (!LOOP_MELODY) return;
+  const wait = (MELODY_LENGTH[CHIME_STYLE] ?? 2) + LOOP_PAUSE;
+  setTimeout(startMelody, wait * 1000);
+}
+
 function playChimes() {
   if (CHIME_STYLE === 'suave') {
     const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 783.99];
@@ -129,7 +148,7 @@ const intro = document.getElementById('intro');
 
 intro.addEventListener('click', () => {
   const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (Ctx) { audioCtx = new Ctx(); playChimes(); }
+  if (Ctx) { audioCtx = new Ctx(); startMelody(); }
 
   document.body.classList.add('revealed');
   intro.classList.add('hide');
