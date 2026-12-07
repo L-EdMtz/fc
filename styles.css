@@ -1,0 +1,302 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 35%, #3b1a63 0%, #1a0b2e 55%, #0b0418 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* ---------- Título brillante ---------- */
+.title {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 9vw, 5.5rem);
+  line-height: 1.15;
+  background: linear-gradient(90deg, #fde68a, #f9a8d4, #c084fc, #e879f9, #fde68a);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(216, 180, 254, .6));
+  animation: shine 5s linear infinite, fadeDown 1.4s ease-out both;
+}
+
+@keyframes shine { to { background-position: 200% center; } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-30px); } }
+
+/* ---------- Ramo ---------- */
+.bouquet-wrap {
+  position: relative;
+  isolation: isolate;
+  width: min(80vw, 380px, 50vh);
+  aspect-ratio: 400 / 480;
+  margin: .5rem 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bouquet-wrap.pulse { animation: pop .5s ease-out; }
+@keyframes pop { 40% { transform: scale(1.07); } }
+
+.bouquet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 90%;
+  animation: sway 5s ease-in-out infinite, glow 3s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+
+@keyframes glow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(192, 132, 252, .45)); }
+  50%      { filter: drop-shadow(0 0 22px rgba(232, 121, 249, .85)) drop-shadow(0 0 40px rgba(253, 230, 138, .35)); }
+}
+
+/* Cada flor aparece y luego "respira" */
+.bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    popIn 1.2s cubic-bezier(.34, 1.56, .64, 1) var(--a, 0s) both,
+    breathe 4s ease-in-out calc(var(--a, 0s) + 1.2s) infinite;
+}
+
+@keyframes popIn {
+  from { transform: scale(0) rotate(-90deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50%      { transform: scale(1.07) rotate(8deg); }
+}
+
+.fillers circle { animation: twinkleDot 2.5s ease-in-out infinite; }
+.fillers circle:nth-child(odd) { animation-delay: 1.2s; }
+@keyframes twinkleDot { 50% { opacity: .2; } }
+
+/* ---------- Destellos alrededor del ramo ---------- */
+.sparkles { position: absolute; inset: -8%; pointer-events: none; z-index: 3; }
+
+.sparkle {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  background: radial-gradient(circle, #fff 0%, #fde68a 60%, #f9a8d4 100%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  opacity: 0;
+  animation: twinkle var(--t) ease-in-out var(--d) infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(.2) rotate(0); }
+  50%      { opacity: 1; transform: scale(1) rotate(90deg); }
+}
+
+/* ---------- Estrellas de fondo ---------- */
+.stars, .petals { position: fixed; inset: 0; pointer-events: none; }
+.stars { z-index: 0; }
+.petals { z-index: 1; overflow: hidden; }
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  animation: starBlink ease-in-out infinite;
+}
+@keyframes starBlink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+/* ---------- Pétalos cayendo ---------- */
+.petal {
+  position: absolute;
+  top: -5vh;
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  border-radius: 150% 0 150% 0;
+  opacity: .85;
+  box-shadow: 0 0 8px rgba(232, 121, 249, .5);
+  animation: fall var(--dur) linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translate(var(--drift), 112vh) rotate(var(--rot)); }
+}
+
+/* ---------- Ráfaga al tocar ---------- */
+.burst {
+  position: fixed;
+  z-index: 10;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 10px currentColor;
+  animation: burst .9s ease-out forwards;
+}
+
+@keyframes burst {
+  from { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  to   { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0); opacity: 0; }
+}
+
+/* ---------- Textos ---------- */
+.message {
+  max-width: 30rem;
+  font-weight: 300;
+  font-size: clamp(.95rem, 3.5vw, 1.15rem);
+  color: #f3e8ff;
+  text-shadow: 0 0 10px rgba(192, 132, 252, .7);
+  animation: fadeUp 1.4s ease-out 1.5s both;
+}
+
+.hint {
+  margin-top: .6rem;
+  font-size: .85rem;
+  color: #fde68a;
+  animation: fadeUp 1s ease-out 2.2s both, hintPulse 2s ease-in-out 3.2s infinite;
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } }
+@keyframes hintPulse { 50% { opacity: .4; } }
+
+/* ---------- Pantalla negra inicial ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 1.6s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro p {
+  font-size: clamp(1rem, 4vw, 1.4rem);
+  font-weight: 300;
+  color: #f3e8ff;
+  text-shadow: 0 0 12px #c084fc, 0 0 24px #a855f7;
+  animation: hintPulse 2s ease-in-out infinite;
+}
+.intro.hide { opacity: 0; pointer-events: none; }
+
+/* Todo queda en pausa hasta que se toque la pantalla */
+body:not(.revealed) main,
+body:not(.revealed) main * { animation-play-state: paused !important; }
+
+/* ---------- Personaje que se asoma ---------- */
+.buddy {
+  position: absolute;
+  z-index: 0;
+  right: -13%;
+  bottom: 14%;
+  width: 38%;
+  overflow: visible;
+  transform-origin: 30% 100%;
+  animation:
+    peek 1.4s cubic-bezier(.34, 1.56, .64, 1) 1.8s both,
+    bob 3s ease-in-out 3.2s infinite;
+}
+@keyframes peek {
+  from { transform: translateX(-45%) rotate(0); opacity: 0; }
+  to   { transform: translateX(0) rotate(10deg); opacity: 1; }
+}
+@keyframes bob {
+  0%, 100% { transform: rotate(10deg); }
+  50%      { transform: rotate(4deg) translateY(-3%); }
+}
+.buddy .ear { transform-box: fill-box; transform-origin: 50% 100%; animation: wiggle 2.4s ease-in-out 3.2s infinite; }
+.buddy .ear-r { animation-delay: 3.5s; }
+@keyframes wiggle { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-10deg); } 90% { transform: rotate(6deg); } }
+.buddy .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4s ease-in-out 3s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.buddy .heart { transform-box: fill-box; transform-origin: center; animation: heartFloat 2.5s ease-in-out 3.2s infinite; opacity: 0; }
+@keyframes heartFloat {
+  0%   { opacity: 0; transform: translateY(10px) scale(.6); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-18px) scale(1.1); }
+}
+
+/* ---------- Nota secreta ---------- */
+.note-btn, .note-close {
+  margin-top: .8rem;
+  padding: .55rem 1.3rem;
+  border: 1px solid rgba(253, 230, 138, .6);
+  border-radius: 999px;
+  background: rgba(168, 85, 247, .25);
+  color: #fde68a;
+  font-family: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(192, 132, 252, .5);
+  transition: transform .2s, background .2s;
+}
+.note-btn { animation: fadeUp 1s ease-out 2.8s both; }
+.note-btn:hover, .note-close:hover { transform: scale(1.06); background: rgba(168, 85, 247, .45); }
+
+.note-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(10, 4, 24, .7);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+.note-modal.open { opacity: 1; pointer-events: auto; }
+
+.note-card {
+  width: min(90vw, 340px);
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fdf4ff, #f3e8ff 60%, #fce7f3);
+  box-shadow: 0 0 30px rgba(232, 121, 249, .6);
+  transform: scale(.7) rotate(-4deg);
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.note-modal.open .note-card { transform: scale(1) rotate(0); }
+.note-text {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  color: #7e22ce;
+}
+.note-close { color: #7e22ce; border-color: #c084fc; background: #fff; box-shadow: none; }
+
+/* Menos movimiento si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

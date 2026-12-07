@@ -1,0 +1,162 @@
+const rand = (a, b) => Math.random() * (b - a) + a;
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/* ---------- Estrellas de fondo ---------- */
+const stars = document.getElementById('stars');
+for (let i = 0; i < 90; i++) {
+  const s = document.createElement('span');
+  s.className = 'star';
+  const size = rand(1, 3);
+  s.style.width = s.style.height = size + 'px';
+  s.style.left = rand(0, 100) + '%';
+  s.style.top = rand(0, 100) + '%';
+  s.style.animationDuration = rand(2, 5) + 's';
+  s.style.animationDelay = rand(0, 4) + 's';
+  stars.appendChild(s);
+}
+
+/* ---------- Destellos alrededor del ramo ---------- */
+const sparkles = document.getElementById('sparkles');
+for (let i = 0; i < 24; i++) {
+  const sp = document.createElement('span');
+  sp.className = 'sparkle';
+  sp.style.left = rand(0, 95) + '%';
+  sp.style.top = rand(0, 70) + '%';
+  sp.style.setProperty('--s', rand(8, 20) + 'px');
+  sp.style.setProperty('--t', rand(1.5, 3.5) + 's');
+  sp.style.setProperty('--d', rand(0, 3) + 's');
+  sparkles.appendChild(sp);
+}
+
+/* ---------- Pétalos cayendo ---------- */
+const petalColors = [
+  ['#c084fc', '#7e22ce'],
+  ['#e9d5ff', '#a855f7'],
+  ['#f5d0fe', '#c026d3'],
+  ['#f9a8d4', '#db2777'],
+  ['#fbcfe8', '#c084fc'],
+];
+const petalsBox = document.getElementById('petals');
+
+function spawnPetal(fromX) {
+  const p = document.createElement('span');
+  const [c1, c2] = pick(petalColors);
+  p.className = 'petal';
+  p.style.left = (fromX ?? rand(-5, 100)) + 'vw';
+  p.style.setProperty('--w', rand(8, 16) + 'px');
+  p.style.setProperty('--c1', c1);
+  p.style.setProperty('--c2', c2);
+  p.style.setProperty('--dur', rand(7, 13) + 's');
+  p.style.setProperty('--drift', rand(-25, 25) + 'vw');
+  p.style.setProperty('--rot', rand(-720, 720) + 'deg');
+  p.addEventListener('animationend', () => p.remove());
+  petalsBox.appendChild(p);
+}
+
+/* ---------- Campanitas (generadas con Web Audio, sin archivos) ---------- */
+let audioCtx = null;
+
+function bell(freq, start, duration = 1.8, volume = 0.18) {
+  const t = audioCtx.currentTime + start;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  gain.connect(audioCtx.destination);
+  // Tono principal + armónico agudo = sonido de campanita
+  [[freq, 'sine', 1], [freq * 2.76, 'sine', 0.25]].forEach(([f, type, v]) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = f;
+    g.gain.value = v;
+    osc.connect(g).connect(gain);
+    osc.start(t);
+    osc.stop(t + duration);
+  });
+}
+
+/* ============================================================
+   🔔 ELIGE EL SONIDO DE CAMPANITAS (cambia el texto entre comillas):
+   'clasica' → arpegio brillante y rápido
+   'cajita'  → cajita musical, más lenta y dulce
+   'hada'    → cascada mágica de campanitas que sube y baja
+   ============================================================ */
+const CHIME_STYLE = 'hada';
+
+function playChimes() {
+  if (CHIME_STYLE === 'cajita') {
+    const notes = [1318.5, 1568, 1760, 1568, 2093, 1760, 1568, 1318.5, 1568, 2093];
+    notes.forEach((f, i) => bell(f, i * 0.32, 2.6, 0.12));
+  } else if (CHIME_STYLE === 'hada') {
+    const up = [1568, 1760, 2093, 2349, 2637, 3136, 3520, 4186];
+    up.forEach((f, i) => bell(f, i * 0.07, 1.6, 0.08));
+    [...up].reverse().forEach((f, i) => bell(f, 0.7 + i * 0.09, 1.8, 0.06));
+    bell(1046.5, 0, 3, 0.1);
+  } else {
+    const notes = [1046.5, 1318.5, 1568, 2093, 1568, 2093, 2637];
+    notes.forEach((f, i) => bell(f, i * 0.16, 2.2, 0.14));
+  }
+}
+
+function playSparkleSound() {
+  if (!audioCtx) return;
+  [1568, 2093, 2637].forEach((f, i) => bell(f, i * 0.07, 1, 0.08));
+}
+
+/* ---------- Pantalla negra: al tocar aparece todo ---------- */
+const intro = document.getElementById('intro');
+
+intro.addEventListener('click', () => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (Ctx) { audioCtx = new Ctx(); playChimes(); }
+
+  document.body.classList.add('revealed');
+  intro.classList.add('hide');
+  setTimeout(() => intro.remove(), 1800);
+
+  setInterval(() => { if (!document.hidden) spawnPetal(); }, 500);
+}, { once: true });
+
+/* ---------- Ráfaga de brillos al tocar el ramo ---------- */
+const bouquet = document.getElementById('bouquet');
+const burstColors = ['#fde68a', '#ffffff', '#f9a8d4', '#c084fc', '#e879f9'];
+
+function burst(x, y) {
+  for (let i = 0; i < 34; i++) {
+    const b = document.createElement('span');
+    const angle = rand(0, Math.PI * 2);
+    const dist = rand(60, 200);
+    const color = pick(burstColors);
+    b.className = 'burst';
+    b.style.left = x + 'px';
+    b.style.top = y + 'px';
+    b.style.background = color;
+    b.style.color = color;
+    b.style.setProperty('--size', rand(4, 10) + 'px');
+    b.style.setProperty('--x', Math.cos(angle) * dist + 'px');
+    b.style.setProperty('--y', Math.sin(angle) * dist + 'px');
+    b.addEventListener('animationend', () => b.remove());
+    document.body.appendChild(b);
+  }
+  for (let i = 0; i < 8; i++) spawnPetal(rand(0, 100));
+}
+
+bouquet.addEventListener('click', (e) => {
+  burst(e.clientX, e.clientY);
+  playSparkleSound();
+  bouquet.classList.remove('pulse');
+  void bouquet.offsetWidth; // reinicia la animación
+  bouquet.classList.add('pulse');
+});
+
+/* ---------- Nota secreta ---------- */
+const noteModal = document.getElementById('noteModal');
+document.getElementById('noteBtn').addEventListener('click', () => {
+  noteModal.classList.add('open');
+  playSparkleSound();
+});
+document.getElementById('noteClose').addEventListener('click', () => noteModal.classList.remove('open'));
+noteModal.addEventListener('click', (e) => {
+  if (e.target === noteModal) noteModal.classList.remove('open');
+});
