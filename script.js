@@ -56,15 +56,15 @@ function spawnPetal(fromX) {
 /* ---------- Campanitas (generadas con Web Audio, sin archivos) ---------- */
 let audioCtx = null;
 
-function bell(freq, start, duration = 1.8, volume = 0.18) {
+function bell(freq, start, duration = 1.8, volume = 0.18, bright = 0.25, attack = 0.01) {
   const t = audioCtx.currentTime + start;
   const gain = audioCtx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(volume, t + attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
   gain.connect(audioCtx.destination);
-  // Tono principal + armónico agudo = sonido de campanita
-  [[freq, 'sine', 1], [freq * 2.76, 'sine', 0.25]].forEach(([f, type, v]) => {
+  // Tono principal + armónico agudo (bright) = sonido de campanita
+  [[freq, 'sine', 1], [freq * 2.76, 'sine', bright]].forEach(([f, type, v]) => {
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
     osc.type = type;
@@ -81,11 +81,27 @@ function bell(freq, start, duration = 1.8, volume = 0.18) {
    'clasica' → arpegio brillante y rápido
    'cajita'  → cajita musical, más lenta y dulce
    'hada'    → cascada mágica de campanitas que sube y baja
+   --- Suaves ---
+   'suave'   → campanitas graves y lentas, muy delicadas
+   'brisa'   → como campanas de viento moviéndose con la brisa
+   'cuna'    → melodía de cuna, lenta y tranquila
    ============================================================ */
 const CHIME_STYLE = 'hada';
+const SOFT_STYLES = ['suave', 'brisa', 'cuna'];
 
 function playChimes() {
-  if (CHIME_STYLE === 'cajita') {
+  if (CHIME_STYLE === 'suave') {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 783.99];
+    notes.forEach((f, i) => bell(f, i * 0.45, 3.5, 0.07, 0.05, 0.08));
+  } else if (CHIME_STYLE === 'brisa') {
+    const scale = [784, 880, 1046.5, 1174.7, 1318.5, 1568];
+    for (let i = 0; i < 14; i++) {
+      bell(pick(scale), rand(0, 3.5), 3, rand(0.03, 0.06), 0.1, 0.03);
+    }
+  } else if (CHIME_STYLE === 'cuna') {
+    const notes = [659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 523.25];
+    notes.forEach((f, i) => bell(f, i * 0.6, 3, 0.06, 0, 0.1));
+  } else if (CHIME_STYLE === 'cajita') {
     const notes = [1318.5, 1568, 1760, 1568, 2093, 1760, 1568, 1318.5, 1568, 2093];
     notes.forEach((f, i) => bell(f, i * 0.32, 2.6, 0.12));
   } else if (CHIME_STYLE === 'hada') {
@@ -101,6 +117,10 @@ function playChimes() {
 
 function playSparkleSound() {
   if (!audioCtx) return;
+  if (SOFT_STYLES.includes(CHIME_STYLE)) {
+    [783.99, 1046.5].forEach((f, i) => bell(f, i * 0.12, 1.8, 0.04, 0.05, 0.05));
+    return;
+  }
   [1568, 2093, 2637].forEach((f, i) => bell(f, i * 0.07, 1, 0.08));
 }
 

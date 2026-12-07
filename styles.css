@@ -245,6 +245,27 @@ body:not(.revealed) main * { animation-play-state: paused !important; }
   100% { opacity: 0; transform: translateY(-18px) scale(1.1); }
 }
 
+/* Personaje 2: se asoma del lado izquierdo */
+.buddy2 {
+  right: auto;
+  left: -13%;
+  bottom: 18%;
+  transform-origin: 70% 100%;
+  animation:
+    peekL 1.4s cubic-bezier(.34, 1.56, .64, 1) 2.3s both,
+    bobL 3.4s ease-in-out 3.7s infinite;
+}
+@keyframes peekL {
+  from { transform: translateX(45%) rotate(0); opacity: 0; }
+  to   { transform: translateX(0) rotate(-10deg); opacity: 1; }
+}
+@keyframes bobL {
+  0%, 100% { transform: rotate(-10deg); }
+  50%      { transform: rotate(-4deg) translateY(-3%); }
+}
+.buddy2 .eyes { animation: none; }
+.buddy2 .heart { animation-delay: 4.4s; }
+
 /* ---------- Nota secreta ---------- */
 .note-btn, .note-close {
   margin-top: .8rem;
