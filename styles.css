@@ -317,6 +317,251 @@ body:not(.revealed) main * { animation-play-state: paused !important; }
 }
 .note-close { color: #7e22ce; border-color: #c084fc; background: #fff; box-shadow: none; }
 
+/* ---------- Paisaje tranquilo ---------- */
+.help-btn {
+  animation-delay: 3.1s;
+  border-color: rgba(249, 168, 212, .7);
+  color: #fbcfe8;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #4a2268;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+  overflow: hidden;
+}
+.scene.open { opacity: 1; pointer-events: auto; }
+.scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Todo el paisaje está en pausa hasta que se abre */
+.scene:not(.open) * { animation-play-state: paused !important; }
+
+.scene-text {
+  position: absolute;
+  top: 7%;
+  left: 0;
+  right: 0;
+  padding: 0 1.5rem;
+  text-align: center;
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: #fff5fa;
+  text-shadow: 0 0 14px rgba(255, 158, 196, .9);
+}
+.scene-close {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  animation: none;
+  z-index: 2;
+}
+.scene-close:hover { transform: translateX(-50%) scale(1.06); }
+
+.sun { transform-box: fill-box; transform-origin: center; animation: sunPulse 6s ease-in-out infinite; }
+@keyframes sunPulse { 50% { transform: scale(1.12); opacity: .8; } }
+.sky-stars circle { animation: twinkleDot 3s ease-in-out infinite; }
+.sky-stars circle:nth-child(odd) { animation-delay: 1.4s; }
+
+.cloud { animation: cloudDrift 60s linear infinite alternate; }
+.cloud.c2 { animation-duration: 80s; }
+.cloud.c3 { animation-duration: 100s; }
+@keyframes cloudDrift { from { transform: translateX(-40px); } to { transform: translateX(90px); } }
+
+.bird-fly { animation: birdFly var(--bt, 26s) linear var(--bd, 0s) infinite; }
+.bird { transform-box: fill-box; transform-origin: center; animation: flap .7s ease-in-out infinite; }
+@keyframes flap { 50% { transform: scaleY(.3); } }
+@keyframes birdFly {
+  from { transform: translate(-60px, var(--y0, 100px)); }
+  50%  { transform: translate(420px, calc(var(--y0, 100px) - 30px)); }
+  to   { transform: translate(1000px, var(--y0, 100px)); }
+}
+.bird-fly.b1 { --y0: 120px; --bt: 24s; --bd: 0s; }
+.bird-fly.b2 { --y0: 150px; --bt: 24s; --bd: 1.2s; }
+.bird-fly.b3 { --y0: 95px;  --bt: 30s; --bd: 6s; }
+.bird-fly.b4 { --y0: 190px; --bt: 34s; --bd: 12s; }
+.bird-fly.b5 { --y0: 70px;  --bt: 28s; --bd: 18s; }
+
+/* Mariposas revoloteando */
+.bf-fly-r { animation: bfFlyR var(--bt, 22s) linear var(--bd, 0s) infinite; }
+.bf-fly-l { animation: bfFlyL var(--bt, 22s) linear var(--bd, 0s) infinite; }
+@keyframes bfFlyR {
+  from { transform: translateX(-110px); }
+  to   { transform: translateX(930px); }
+}
+@keyframes bfFlyL {
+  from { transform: translateX(930px); }
+  to   { transform: translateX(-110px); }
+}
+.bf-bob { animation: bfBob var(--bb, 2.8s) ease-in-out var(--bbd, 0s) infinite; }
+@keyframes bfBob {
+  0%, 100% { transform: translateY(-16px); }
+  50%      { transform: translateY(16px); }
+}
+.bf-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: bfFlap var(--wf, .44s) ease-in-out infinite;
+}
+.bf-wing-back {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: bfFlapBack var(--wf, .44s) ease-in-out infinite;
+}
+@keyframes bfFlap {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(-.55); }
+}
+@keyframes bfFlapBack {
+  0%, 100% { transform: scaleY(.86); }
+  50%      { transform: scaleY(-.35); }
+}
+
+.hair { transform-box: fill-box; transform-origin: 50% 0; animation: hairSway 5s ease-in-out infinite; }
+@keyframes hairSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } }
+
+.blade { transform-box: fill-box; transform-origin: 50% 100%; animation: grassSway var(--gt, 3s) ease-in-out var(--gd, 0s) infinite; }
+@keyframes grassSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+.gflower { transform-box: fill-box; transform-origin: 50% 100%; animation: grassSway var(--gt, 3.5s) ease-in-out var(--gd, 0s) infinite; }
+
+.mote { fill: #fff6c0; animation: moteFloat var(--mt, 7s) ease-in-out var(--md, 0s) infinite; opacity: 0; }
+@keyframes moteFloat {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  30%  { opacity: .95; }
+  100% { opacity: 0; transform: translate(var(--mx, 20px), -70px); }
+}
+
+/* ---------- Paisajes: campo, cerezos o playa ---------- */
+.scene .theme-cerezo,
+.scene .theme-playa { display: none; }
+.scene.cerezo .theme-campo { display: none; }
+.scene.cerezo .theme-cerezo { display: inline; }
+.scene.playa .theme-campo,
+.scene.playa #grassBack,
+.scene.playa #grassFront { display: none; }
+.scene.playa .theme-playa { display: inline; }
+
+/* Olas y reflejos del mar */
+.sea-wave {
+  stroke: rgba(255, 255, 255, .28);
+  stroke-linecap: round;
+  animation: waveDrift var(--wt, 7s) ease-in-out var(--wd, 0s) infinite alternate;
+}
+@keyframes waveDrift {
+  from { transform: translateX(-14px); opacity: .2; }
+  to   { transform: translateX(14px); opacity: .55; }
+}
+
+.water-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleShimmer var(--rt, 3.2s) ease-in-out var(--rd, 0s) infinite;
+}
+@keyframes rippleShimmer {
+  0%, 100% { transform: translateX(-4px) scaleX(.86); opacity: .45; }
+  50%      { transform: translateX(4px) scaleX(1.12); opacity: .95; }
+}
+
+.shore-wave {
+  animation: shoreLap 5.5s ease-in-out infinite;
+}
+.shore-wave.w2 {
+  animation: shoreLap 5.5s ease-in-out -2.6s infinite;
+}
+@keyframes shoreLap {
+  0%, 100% { transform: translateY(-4px); opacity: .38; }
+  50%      { transform: translateY(5px); opacity: .92; }
+}
+
+.sakura-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: treeSway 6s ease-in-out var(--swd, 0s) infinite;
+}
+@keyframes treeSway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50%      { transform: rotate(1.4deg); }
+}
+
+.sakura-petal {
+  fill: #fbcfe8;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: .85;
+  animation: sakuraFall var(--st, 10s) linear var(--sd, 0s) infinite;
+}
+@keyframes sakuraFall {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(0); }
+  12%  { opacity: .9; }
+  85%  { opacity: .85; }
+  100% { opacity: 0; transform: translate(var(--sx, -70px), 260px) rotate(260deg); }
+}
+
+/* ---------- Atardecer / noche / amanecer ---------- */
+.scene { --night-t: 25s; }
+
+.night-sky, .dawn-sky, .day-sky, .night-tint, .dawn-tint, .sun-set, .sun-dawn, .sun-day, .clouds, .birds, .butterflies, .night-sky-items, .person,
+.sea-dawn, .sea-day, .sea-night, .reflect-sunset, .reflect-dawn, .reflect-day, .reflect-night {
+  transition: opacity var(--night-t) ease-in-out, transform var(--night-t) ease-in-out;
+}
+.night-sky, .dawn-sky, .day-sky, .night-tint, .dawn-tint, .night-sky-items,
+.sea-dawn, .sea-day, .sea-night, .reflect-dawn, .reflect-day, .reflect-night { opacity: 0; }
+.sun-dawn { transform: translateY(180px); opacity: 0; }
+.sun-day { transform: translateY(80px); opacity: 0; }
+
+/* Noche */
+.scene.night .night-sky,
+.scene.night .night-tint,
+.scene.night .sea-night { opacity: 1; }
+.scene.night .reflect-sunset { opacity: 0; }
+.scene.night .sun-set { transform: translateY(230px); opacity: 0; }
+.scene.night .clouds { opacity: .28; }
+.scene.night .birds,
+.scene.night .butterflies { opacity: 0; transition-duration: calc(var(--night-t) * .4); }
+.scene.night .person { opacity: .92; }
+.scene.night .night-sky-items,
+.scene.night .reflect-night { opacity: 1; transition-delay: calc(var(--night-t) * .35); }
+
+/* Amanecer */
+.scene.dawn .dawn-sky,
+.scene.dawn .dawn-tint,
+.scene.dawn .sea-dawn,
+.scene.dawn .reflect-dawn { opacity: 1; }
+.scene.dawn .reflect-sunset { opacity: 0; }
+.scene.dawn .sun-set { opacity: 0; }
+.scene.dawn .sun-dawn { transform: translateY(0); opacity: 1; }
+.scene.dawn .clouds { opacity: .85; }
+
+/* Día */
+.scene.day .day-sky,
+.scene.day .sea-day,
+.scene.day .reflect-day { opacity: 1; }
+.scene.day .reflect-sunset,
+.scene.day .sun-set { opacity: 0; }
+.scene.day .sun-day { transform: translateY(0); opacity: 1; }
+.scene.day .clouds { opacity: .92; }
+
+.moon { animation: moonPulse 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes moonPulse { 50% { opacity: .85; } }
+
+.nstar { fill: #fff; animation: twinkleDot var(--tt, 3s) ease-in-out var(--td, 0s) infinite; }
+.cstar { fill: #fffbe6; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #c4b5fd); animation: twinkleDot 4s ease-in-out var(--td, 0s) infinite; }
+.cline {
+  fill: none;
+  stroke: rgba(233, 213, 255, .75);
+  stroke-width: 1.1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset calc(var(--night-t) * .5) ease-out calc(var(--night-t) * .6);
+}
+.scene.night .cline { stroke-dashoffset: 0; }
+
+.scene.no-trans, .scene.no-trans * { transition: none !important; }
+
 /* Menos movimiento si el usuario lo prefiere */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
